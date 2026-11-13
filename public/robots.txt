@@ -1,0 +1,82 @@
+# ==============================================================================
+# BusinessBulletin Robots Exclusion Standard (robots.txt)
+# Website: https://businessbulletin.in
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Default rules for all standard crawlers and search engine bots
+# ------------------------------------------------------------------------------
+User-agent: *
+Allow: /
+Allow: /article/
+Allow: /category/
+Allow: /images/
+Allow: /llms.txt
+Allow: /sitemap.xml
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+Disallow: /private/
+
+# ------------------------------------------------------------------------------
+# Targeted AI Crawlers & LLM Indexing (Explicitly Allowed for Content & News)
+# ------------------------------------------------------------------------------
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+
+User-agent: Bytespider
+Allow: /
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+
+User-agent: CCBot
+Allow: /
+Disallow: /api/
+Disallow: /search
+Disallow: /_next/
+
+# ------------------------------------------------------------------------------
+# Sitemap & LLMs Index Reference
+# ------------------------------------------------------------------------------
+Sitemap: https://businessbulletin.in/sitemap.xml
+
