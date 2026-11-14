@@ -1,6 +1,6 @@
 # ==============================================================================
 # BusinessBulletin Robots Exclusion Standard (robots.txt)
-# Website: https://businessbulletin.in
+# Website: https://www.businessbulletin.in
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
@@ -78,5 +78,5 @@ Disallow: /_next/
 # ------------------------------------------------------------------------------
 # Sitemap & LLMs Index Reference
 # ------------------------------------------------------------------------------
-Sitemap: https://businessbulletin.in/sitemap.xml
+Sitemap: https://www.businessbulletin.in/sitemap.xml
 

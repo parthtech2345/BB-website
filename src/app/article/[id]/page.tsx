@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getArticleById, getAllArticles } from '@/lib/newsService';
 import ArticleCard from '@/components/ArticleCard';
 import Link from 'next/link';
@@ -11,6 +12,51 @@ interface PageProps {
 }
 
 export const dynamic = 'force-dynamic';
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.businessbulletin.in';
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const article = await getArticleById(id);
+
+  if (!article) {
+    return {
+      title: 'Article Not Found',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const title = article.metaTitle || article.title;
+  const description = article.metaDescription || article.summary;
+  const canonicalUrl = article.canonicalUrl || `${SITE_URL}/article/${encodeURIComponent(id)}`;
+  const imageUrl = article.imageUrl
+    ? (article.imageUrl.startsWith('http') ? article.imageUrl : `${SITE_URL}${article.imageUrl}`)
+    : undefined;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      type: 'article',
+      url: canonicalUrl,
+      title,
+      description,
+      siteName: 'BusinessBulletin',
+      publishedTime: article.pubDate,
+      authors: [article.author || 'BusinessBulletin Desk'],
+      images: imageUrl ? [{ url: imageUrl }] : [],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: imageUrl ? [imageUrl] : [],
+    },
+  };
+}
 
 export default async function ArticleDetailPage({ params }: PageProps) {
   const { id } = await params;
@@ -55,8 +101,41 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
   const hashtags = Array.from(new Set(rawTags.map((t) => t.toLowerCase()))).slice(0, 5);
 
+  const canonicalUrl = article.canonicalUrl || `${SITE_URL}/article/${encodeURIComponent(id)}`;
+
+  // JSON-LD NewsArticle structured data
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+    },
+    headline: article.title,
+    description: article.summary,
+    image: displayImage.startsWith('http') ? [displayImage] : [`${SITE_URL}${displayImage}`],
+    datePublished: article.pubDate,
+    dateModified: article.pubDate,
+    author: {
+      '@type': 'Person',
+      name: article.author || 'BusinessBulletin Desk',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'BusinessBulletin',
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/updatedlogo.svg`,
+      },
+    },
+  };
+
   return (
     <article className="space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Breadcrumb Navigation */}
       <div className="flex items-center justify-between text-xs text-gray-500 py-1 font-sans">
         <div className="flex items-center gap-1.5 flex-wrap">

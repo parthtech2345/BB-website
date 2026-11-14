@@ -1,5 +1,6 @@
 import React from 'react';
-import { getArticlesByCategory, CATEGORIES, articles } from '@/lib/newsService';
+import type { Metadata } from 'next';
+import { getArticlesByCategory, CATEGORIES } from '@/lib/newsService';
 import ArticleCard from '@/components/ArticleCard';
 import SectionHeader from '@/components/SectionHeader';
 import Link from 'next/link';
@@ -9,6 +10,8 @@ interface PageProps {
     slug: string;
   }>;
 }
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.businessbulletin.in';
 
 export async function generateStaticParams() {
   return [
@@ -24,6 +27,34 @@ export async function generateStaticParams() {
 }
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const categoryData = CATEGORIES.find((c) => c.id === slug);
+  const title = categoryData ? `${categoryData.name} News` : `${slug.replace('-', ' ')} News`;
+  const description = `Read the latest ${title.toLowerCase()} updates, breaking headlines, in-depth analysis, and reports at BusinessBulletin.`;
+  const canonicalUrl = `${SITE_URL}/category/${slug}`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      type: 'website',
+      url: canonicalUrl,
+      title: `${title} | BusinessBulletin`,
+      description,
+      siteName: 'BusinessBulletin',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | BusinessBulletin`,
+      description,
+    },
+  };
+}
 
 export default async function CategoryPage({ params }: PageProps) {
   const { slug } = await params;
@@ -44,55 +75,56 @@ export default async function CategoryPage({ params }: PageProps) {
           <span>/</span>
           <span className="font-semibold text-gray-800 capitalize">{title}</span>
         </div>
-        <h1 className="font-serif font-black text-2xl sm:text-3xl text-[#01142e] uppercase tracking-tight">
-          {title} News & Analysis
+        <h1 className="font-serif font-black text-2xl sm:text-3xl text-[#01142e] uppercase tracking-wide">
+          {title}
         </h1>
-        <p className="text-gray-600 text-xs sm:text-sm mt-1">
-          Comprehensive updates, market implications, and in-depth stories from BusinessBulletin reporters.
+        <p className="text-xs text-gray-500 mt-1">
+          Latest updates, analysis and breaking headlines from the {title} desk.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Main Category Feed (8 cols) */}
-        <div className="lg:col-span-8 space-y-4">
+        <div className="lg:col-span-8 space-y-6">
           {categoryArticles.length > 0 ? (
-            <>
-              {/* Featured top story */}
-              <ArticleCard article={categoryArticles[0]} variant="featured" />
+            <div className="space-y-4">
+              {/* Lead Story (Big Hero) */}
+              <div className="bg-white p-4 border border-[#dbe7f5] rounded-xs shadow-xs">
+                <ArticleCard article={categoryArticles[0]} variant="hero" />
+              </div>
 
-              {/* Grid of 2 standard stories */}
-              {categoryArticles.length > 2 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                  {categoryArticles.slice(1, 3).map((article) => (
-                    <ArticleCard key={article.id} article={article} variant="standard" />
+              {/* Grid of other articles */}
+              {categoryArticles.slice(1).length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {categoryArticles.slice(1).map((article) => (
+                    <div key={article.id} className="bg-white p-4 border border-[#dbe7f5] rounded-xs shadow-xs">
+                      <ArticleCard article={article} variant="standard" />
+                    </div>
                   ))}
                 </div>
               )}
-
-              {/* Horizontal list of remaining stories */}
-              <div className="bg-white border border-[#dbe7f5] rounded-xs mt-4 divide-y divide-gray-100">
-                {categoryArticles.slice(3).map((article) => (
-                  <ArticleCard key={article.id} article={article} variant="horizontal" />
-                ))}
-              </div>
-            </>
+            </div>
           ) : (
-            <div className="bg-white p-8 text-center border border-[#dbe7f5] rounded-xs font-sans">
-              <p className="text-gray-600">No articles currently indexed for this category.</p>
-              <Link href="/" className="inline-block mt-4 text-[#0069f7] font-bold text-xs uppercase underline">
+            <div className="bg-white p-12 text-center border border-[#dbe7f5] rounded-xs font-sans">
+              <h2 className="text-lg font-bold text-[#01142e] mb-2">No Articles Found</h2>
+              <p className="text-sm text-gray-500 mb-4">
+                We are currently updating our coverage for this category. Please check back shortly.
+              </p>
+              <Link
+                href="/"
+                className="inline-block bg-[#0069f7] text-white text-xs font-bold px-4 py-2 rounded-xs hover:bg-blue-700 transition"
+              >
                 Return to Homepage
               </Link>
             </div>
           )}
         </div>
 
-        {/* Sidebar (4 cols) */}
+        {/* Sidebar Trending & Updates (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white border border-[#dbe7f5] p-4 rounded-xs shadow-xs font-sans">
-            <h3 className="font-sans font-bold text-sm uppercase tracking-wider text-[#01142e] pb-2 border-b-2 border-[#0069f7] mb-3">
-              Top Trending Today
-            </h3>
-            <div className="divide-y divide-gray-100">
+            <SectionHeader title="Trending Across BusinessBulletin" />
+            <div className="divide-y divide-gray-100 mt-3">
               {trendingArticles.map((article) => (
                 <ArticleCard key={article.id} article={article} variant="compact" />
               ))}
