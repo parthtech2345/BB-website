@@ -200,7 +200,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
           {/* Article Main Featured Image */}
           {displayImage && (
-            <figure className="mb-6">
+            <figure className="mb-6 featured-image">
               <div className="relative w-full aspect-video sm:aspect-[16/9] max-h-[480px] overflow-hidden rounded-xs bg-slate-900 border border-[#dbe7f5]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

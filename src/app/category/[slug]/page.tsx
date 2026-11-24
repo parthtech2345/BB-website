@@ -90,7 +90,7 @@ export default async function CategoryPage({ params }: PageProps) {
             <div className="space-y-4">
               {/* Lead Story (Big Hero) */}
               <div className="bg-white p-4 border border-[#dbe7f5] rounded-xs shadow-xs">
-                <ArticleCard article={categoryArticles[0]} variant="hero" />
+                <ArticleCard article={categoryArticles[0]} variant="featured" />
               </div>
 
               {/* Grid of other articles */}
