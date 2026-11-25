@@ -26,15 +26,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  const title = article.metaTitle || article.title;
+  // Clean title to prevent double branding (| BusinessBulletin | BusinessBulletin)
+  const rawTitle = article.metaTitle || article.title;
+  const cleanTitle = rawTitle.replace(/\s*([|\-–—])\s*BusinessBulletin.*$/i, '').trim();
+
   const description = article.metaDescription || article.summary;
-  const canonicalUrl = article.canonicalUrl || `${SITE_URL}/article/${encodeURIComponent(id)}`;
+
+  // Ensure canonical URL is always self-referencing to the exact article URL on https://www.businessbulletin.in
+  let canonicalUrl = `${SITE_URL}/article/${id}`;
+  if (
+    article.canonicalUrl &&
+    !article.canonicalUrl.includes('businessbulletin.') &&
+    article.canonicalUrl.startsWith('http')
+  ) {
+    // Only use external canonical if it genuinely points to a 3rd party syndicated source
+    canonicalUrl = article.canonicalUrl;
+  }
+
   const imageUrl = article.imageUrl
     ? (article.imageUrl.startsWith('http') ? article.imageUrl : `${SITE_URL}${article.imageUrl}`)
     : undefined;
 
   return {
-    title,
+    title: cleanTitle,
     description,
     alternates: {
       canonical: canonicalUrl,
@@ -42,7 +56,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       type: 'article',
       url: canonicalUrl,
-      title,
+      title: cleanTitle,
       description,
       siteName: 'BusinessBulletin',
       publishedTime: article.pubDate,
@@ -51,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: cleanTitle,
       description,
       images: imageUrl ? [imageUrl] : [],
     },
@@ -101,7 +115,15 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
   const hashtags = Array.from(new Set(rawTags.map((t) => t.toLowerCase()))).slice(0, 5);
 
-  const canonicalUrl = article.canonicalUrl || `${SITE_URL}/article/${encodeURIComponent(id)}`;
+  // Ensure canonical URL is always self-referencing to the exact article URL on https://www.businessbulletin.in
+  let canonicalUrl = `${SITE_URL}/article/${id}`;
+  if (
+    article.canonicalUrl &&
+    !article.canonicalUrl.includes('businessbulletin.') &&
+    article.canonicalUrl.startsWith('http')
+  ) {
+    canonicalUrl = article.canonicalUrl;
+  }
 
   // JSON-LD NewsArticle structured data
   const jsonLd = {
