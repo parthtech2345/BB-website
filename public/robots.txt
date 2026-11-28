@@ -13,6 +13,8 @@ Allow: /category/
 Allow: /images/
 Allow: /llms.txt
 Allow: /sitemap.xml
+Allow: /sitemap_index.xml
+Allow: /sitemap-*.xml
 Disallow: /api/
 Disallow: /search
 Disallow: /_next/
@@ -78,5 +80,6 @@ Disallow: /_next/
 # ------------------------------------------------------------------------------
 # Sitemap & LLMs Index Reference
 # ------------------------------------------------------------------------------
+Sitemap: https://www.businessbulletin.in/sitemap_index.xml
 Sitemap: https://www.businessbulletin.in/sitemap.xml
 
