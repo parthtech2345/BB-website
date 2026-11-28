@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { getArticlesByCategory, CATEGORIES } from '@/lib/newsService';
+import { getArticlesByCategory, CATEGORIES, getCategoryBySlug } from '@/lib/newsService';
 import ArticleCard from '@/components/ArticleCard';
 import SectionHeader from '@/components/SectionHeader';
 import Link from 'next/link';
@@ -30,14 +30,23 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const categoryData = CATEGORIES.find((c) => c.id === slug);
-  const title = categoryData ? `${categoryData.name} News` : `${slug.replace('-', ' ')} News`;
-  const description = `Read the latest ${title.toLowerCase()} updates, breaking headlines, in-depth analysis, and reports at BusinessBulletin.`;
-  const canonicalUrl = `${SITE_URL}/category/${slug}`;
+  const dbCategory = await getCategoryBySlug(slug);
+  const staticCat = CATEGORIES.find((c) => c.id === slug);
+
+  const rawTitle = dbCategory?.metaTitle || (staticCat ? `${staticCat.name} News` : `${slug.replace('-', ' ')} News`);
+  const title = rawTitle.replace(/\s*\|\s*BusinessBulletin\s*$/i, '');
+  const description =
+    dbCategory?.metaDescription ||
+    `Read the latest ${title.toLowerCase()} updates, breaking headlines, in-depth analysis, and reports at BusinessBulletin.`;
+  const canonicalUrl = dbCategory?.canonicalUrl || `${SITE_URL}/category/${slug}`;
+  const keywords = dbCategory?.metaKeywords
+    ? dbCategory.metaKeywords.split(',').map((k) => k.trim()).filter(Boolean)
+    : undefined;
 
   return {
     title,
     description,
+    keywords,
     alternates: {
       canonical: canonicalUrl,
     },
@@ -58,16 +67,49 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CategoryPage({ params }: PageProps) {
   const { slug } = await params;
-  const categoryData = CATEGORIES.find((c) => c.id === slug);
+  const dbCategory = await getCategoryBySlug(slug);
+  const staticCat = CATEGORIES.find((c) => c.id === slug);
 
   const categoryArticles = await getArticlesByCategory(slug);
   const allArticles = await getArticlesByCategory('all');
   const trendingArticles = allArticles.slice(0, 6);
 
-  const title = categoryData ? categoryData.name : slug.replace('-', ' ').toUpperCase();
+  const title = dbCategory?.name || (staticCat ? staticCat.name : slug.replace('-', ' ').toUpperCase());
+  const description =
+    dbCategory?.description ||
+    `Latest updates, analysis and breaking headlines from the ${title} desk.`;
+  const canonicalUrl = dbCategory?.canonicalUrl || `${SITE_URL}/category/${slug}`;
+
+  // Default fallback schema if none custom set in admin
+  const fallbackSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${title} News & Analysis`,
+    url: canonicalUrl,
+    description,
+    publisher: {
+      '@type': 'Organization',
+      name: 'BusinessBulletin',
+      url: SITE_URL,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/updatedlogo.svg`,
+      },
+    },
+  };
+
+  const schemaJson = dbCategory?.schemaMarkup && dbCategory.schemaMarkup.trim().startsWith('{')
+    ? dbCategory.schemaMarkup
+    : JSON.stringify(fallbackSchema);
 
   return (
     <div className="space-y-6">
+      {/* JSON-LD Schema Markup */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: schemaJson }}
+      />
+
       {/* Category Breadcrumb & Title */}
       <div className="bg-white p-4 border border-[#dbe7f5] rounded-xs font-sans">
         <div className="text-xs text-gray-500 mb-1 flex items-center gap-1">
@@ -79,8 +121,25 @@ export default async function CategoryPage({ params }: PageProps) {
           {title}
         </h1>
         <p className="text-xs text-gray-500 mt-1">
-          Latest updates, analysis and breaking headlines from the {title} desk.
+          {description}
         </p>
+
+        {/* Subcategories / Topics Pills if present */}
+        {dbCategory?.subCategories && dbCategory.subCategories.length > 0 && (
+          <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-2 flex-wrap">
+            <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Topics:</span>
+            {dbCategory.subCategories
+              .filter((sub) => sub.status !== 'inactive')
+              .map((sub) => (
+                <span
+                  key={sub.slug}
+                  className="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-50 text-[#0069f7] border border-blue-200"
+                >
+                  {sub.name}
+                </span>
+              ))}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

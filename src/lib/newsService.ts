@@ -147,5 +147,54 @@ export async function getBreakingArticles(limit: number = 8): Promise<Article[]>
   return all.slice(0, limit);
 }
 
+export interface CategoryData {
+  _id?: string;
+  name: string;
+  slug: string;
+  description?: string;
+  order?: number;
+  status?: string;
+  subCategories?: Array<{
+    name: string;
+    slug: string;
+    description?: string;
+    order?: number;
+    status?: string;
+    metaTitle?: string;
+    metaDescription?: string;
+    metaKeywords?: string;
+    canonicalUrl?: string;
+    schemaMarkup?: string;
+  }>;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  canonicalUrl?: string;
+  schemaMarkup?: string;
+}
+
+export async function getCategoryBySlug(slug: string): Promise<CategoryData | null> {
+  const adminPorts = [4036, 3001, 3002];
+  for (const port of adminPorts) {
+    try {
+      const res = await fetch(`http://localhost:${port}/api/categories`, {
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.categories)) {
+          const match = data.categories.find(
+            (c: any) => c.slug?.toLowerCase() === slug.toLowerCase()
+          );
+          if (match) return match;
+        }
+      }
+    } catch {
+      // Continue to next port if unreachable
+    }
+  }
+  return null;
+}
+
 export const articles: Article[] = staticArticles;
 
