@@ -7,7 +7,7 @@ module.exports = {
             args: "start",
             env: {
                 NODE_ENV: "production",
-                PORT: 4035,
+                PORT: 3004,
                 HOSTNAME: "127.0.0.1"
             },
             autorestart: true,
